@@ -5,6 +5,7 @@ import { InsightCard } from './components/InsightCard';
 import { InsightModal } from './components/InsightModal';
 import { PaginationControls } from './components/PaginationControls';
 import { useInsights } from './hooks/useInsights';
+import { cn } from './lib/utils';
 import type { Insight } from './types/insight';
 
 /**
@@ -21,6 +22,7 @@ export default function App() {
     toggleCategory,
     setSearch,
     setSortBy,
+    setViewMode,
     clearFilters,
   } = useInsights();
 
@@ -64,6 +66,7 @@ export default function App() {
           onSearchChange={setSearch}
           onSortChange={setSortBy}
           onClearFilters={clearFilters}
+          onViewModeChange={setViewMode}
         />
 
         {/* Content States */}
@@ -104,13 +107,21 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              className={cn(
+                'grid gap-8',
+                filters.viewMode === 'grid'
+                  ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                  : 'grid-cols-1',
+              )}
+            >
               {insights.map((insight, index) => (
                 <InsightCard
                   key={insight.id}
                   insight={insight}
                   index={index}
                   onClick={setSelectedInsight}
+                  viewMode={filters.viewMode}
                 />
               ))}
             </div>

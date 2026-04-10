@@ -44,6 +44,11 @@ export interface Insight {
 export type SortOption = 'score-desc' | 'score-asc' | 'date-desc' | 'date-asc';
 
 /**
+ * Available layout modes for the dashboard view.
+ */
+export type ViewMode = 'grid' | 'list';
+
+/**
  * Internal state for managing active dashboard filters.
  */
 export interface FilterState {
@@ -53,4 +58,6 @@ export interface FilterState {
   search: string;
   /** Currently active sort selection */
   sortBy: SortOption;
+  /** Current layout orientation */
+  viewMode: ViewMode;
 }

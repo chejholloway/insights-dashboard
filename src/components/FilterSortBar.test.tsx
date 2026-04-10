@@ -7,6 +7,7 @@ const mockFilters: FilterState = {
   categories: ['Mental Health'],
   search: '',
   sortBy: 'score-desc',
+  viewMode: 'grid',
 };
 
 describe('FilterSortBar', () => {
@@ -15,6 +16,7 @@ describe('FilterSortBar', () => {
     onSearchChange: vi.fn(),
     onSortChange: vi.fn(),
     onClearFilters: vi.fn(),
+    onViewModeChange: vi.fn(),
   };
 
   it('renders search input with current value', () => {

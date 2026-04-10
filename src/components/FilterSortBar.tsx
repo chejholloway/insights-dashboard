@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '../lib/utils';
 import type { Category, FilterState, SortOption } from '../types/insight';
 
@@ -17,6 +17,8 @@ interface FilterSortBarProps {
   onSortChange: (sort: SortOption) => void;
   /** Callback to reset all filters to their initial state */
   onClearFilters: () => void;
+  /** Callback to change the layout mode */
+  onViewModeChange: (viewMode: FilterState['viewMode']) => void;
 }
 
 const CATEGORIES: Category[] = [
@@ -40,6 +42,7 @@ export function FilterSortBar({
   onSearchChange,
   onSortChange,
   onClearFilters,
+  onViewModeChange,
 }: FilterSortBarProps) {
   const activeFiltersCount = filters.categories.length + (filters.search ? 1 : 0);
 
@@ -67,25 +70,56 @@ export function FilterSortBar({
           )}
         </div>
 
-        {/* Sort */}
-        <div className="flex items-center gap-2">
-          <label
-            htmlFor="sort-by"
-            className="text-sm font-medium text-muted-foreground whitespace-nowrap"
-          >
-            Sort by:
-          </label>
-          <select
-            id="sort-by"
-            className="h-11 rounded-full border border-border bg-card px-4 py-2 text-sm transition-focus focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-            value={filters.sortBy}
-            onChange={(e) => onSortChange(e.target.value as SortOption)}
-          >
-            <option value="date-desc">Newest First</option>
-            <option value="date-asc">Oldest First</option>
-            <option value="score-desc">Highest Score</option>
-            <option value="score-asc">Lowest Score</option>
-          </select>
+        {/* Sort & View Toggle */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="sort-by"
+              className="text-sm font-medium text-muted-foreground whitespace-nowrap"
+            >
+              Sort by:
+            </label>
+            <select
+              id="sort-by"
+              className="h-11 rounded-full border border-border bg-card px-4 py-2 text-sm transition-focus focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              value={filters.sortBy}
+              onChange={(e) => onSortChange(e.target.value as SortOption)}
+            >
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="score-desc">Highest Score</option>
+              <option value="score-asc">Lowest Score</option>
+            </select>
+          </div>
+
+          <div className="flex items-center rounded-full border border-border bg-card p-1">
+            <button
+              type="button"
+              onClick={() => onViewModeChange('grid')}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-full transition-all',
+                filters.viewMode === 'grid'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+              title="Grid View"
+            >
+              <LayoutGrid size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange('list')}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-full transition-all',
+                filters.viewMode === 'list'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+              )}
+              title="List View"
+            >
+              <List size={18} />
+            </button>
+          </div>
         </div>
       </div>
 

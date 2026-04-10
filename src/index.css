@@ -70,6 +70,13 @@
       'rlig' 1,
       'calt' 1;
   }
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
 }
 
 @layer utilities {

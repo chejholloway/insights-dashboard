@@ -17,6 +17,7 @@ import type { Category, FilterState, Insight, SortOption } from '../types/insigh
  *   toggleCategory: Function to toggle a category filter,
  *   setSearch: Function to set the search query,
  *   setSortBy: Function to change the sort option,
+ *   setViewMode: Function to change the layout mode,
  *   clearFilters: Function to reset all filters to default
  * }
  *
@@ -31,6 +32,7 @@ export function useInsights() {
     categories: [],
     search: '',
     sortBy: 'date-desc',
+    viewMode: 'grid',
   });
   const [page, setPage] = useState(1);
   const pageSize = 9;
@@ -112,12 +114,17 @@ export function useInsights() {
     setPage(1);
   };
 
+  const setViewMode = (viewMode: FilterState['viewMode']) => {
+    setFilters((prev) => ({ ...prev, viewMode }));
+  };
+
   const clearFilters = () => {
-    setFilters({
+    setFilters((prev) => ({
+      ...prev,
       categories: [],
       search: '',
       sortBy: 'date-desc',
-    });
+    }));
     setPage(1);
   };
 
@@ -143,6 +150,7 @@ export function useInsights() {
     toggleCategory,
     setSearch,
     setSortBy,
+    setViewMode,
     clearFilters,
   };
 }
