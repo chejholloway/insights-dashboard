@@ -1,7 +1,7 @@
-import { motion } from "framer-motion";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import type { Category, SortOption, FilterState } from "../types/insight";
-import { cn } from "../lib/utils";
+import { motion } from 'framer-motion';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { cn } from '../lib/utils';
+import type { Category, FilterState, SortOption } from '../types/insight';
 
 /**
  * Props for the {@link FilterSortBar} component.
@@ -20,17 +20,17 @@ interface FilterSortBarProps {
 }
 
 const CATEGORIES: Category[] = [
-  "Mental Health",
-  "Physical Wellness",
-  "Productivity",
-  "Relationships",
-  "Nutrition",
+  'Mental Health',
+  'Physical Wellness',
+  'Productivity',
+  'Relationships',
+  'Nutrition',
 ];
 
 /**
  * Control bar for searching, filtering by categories, and sorting insights.
  * Features a multi-select chip interface for categories.
- * 
+ *
  * @param {FilterSortBarProps} props - Component props
  * @returns {JSX.Element} The rendered control bar
  */
@@ -58,7 +58,8 @@ export function FilterSortBar({
           />
           {filters.search && (
             <button
-              onClick={() => onSearchChange("")}
+              type="button"
+              onClick={() => onSearchChange('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
             >
               <X size={16} />
@@ -68,7 +69,10 @@ export function FilterSortBar({
 
         {/* Sort */}
         <div className="flex items-center gap-2">
-          <label htmlFor="sort-by" className="text-sm font-medium text-muted-foreground whitespace-nowrap">
+          <label
+            htmlFor="sort-by"
+            className="text-sm font-medium text-muted-foreground whitespace-nowrap"
+          >
             Sort by:
           </label>
           <select
@@ -99,6 +103,7 @@ export function FilterSortBar({
           </div>
           {activeFiltersCount > 0 && (
             <button
+              type="button"
               onClick={onClearFilters}
               className="text-xs font-medium text-primary hover:underline"
             >
@@ -116,19 +121,15 @@ export function FilterSortBar({
                   type="button"
                   onClick={() => onToggleCategory(category)}
                   className={cn(
-                    "inline-flex items-center rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 whitespace-nowrap",
+                    'inline-flex items-center rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 whitespace-nowrap',
                     isSelected
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-105"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground active:scale-95"
+                      ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-105'
+                      : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground active:scale-95',
                   )}
                 >
                   {category}
                   {isSelected && (
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="ml-1.5"
-                    >
+                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="ml-1.5">
                       <X size={14} />
                     </motion.span>
                   )}
@@ -137,6 +138,7 @@ export function FilterSortBar({
             })}
             {filters.categories.length > 0 && (
               <button
+                type="button"
                 onClick={onClearFilters}
                 className="px-3 py-1.5 text-sm font-bold text-primary hover:underline underline-offset-4 decoration-2 focus:outline-none flex items-center gap-1 active:scale-95 transition-transform"
               >

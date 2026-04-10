@@ -1,15 +1,15 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
-import { FilterSortBar } from "./FilterSortBar";
-import type { FilterState } from "../types/insight";
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { FilterState } from '../types/insight';
+import { FilterSortBar } from './FilterSortBar';
 
 const mockFilters: FilterState = {
-  categories: ["Mental Health"],
-  search: "",
-  sortBy: "score-desc",
+  categories: ['Mental Health'],
+  search: '',
+  sortBy: 'score-desc',
 };
 
-describe("FilterSortBar", () => {
+describe('FilterSortBar', () => {
   const mockHandlers = {
     onToggleCategory: vi.fn(),
     onSearchChange: vi.fn(),
@@ -17,54 +17,54 @@ describe("FilterSortBar", () => {
     onClearFilters: vi.fn(),
   };
 
-  it("renders search input with current value", () => {
-    const filtersWithSearch = { ...mockFilters, search: "stress" };
+  it('renders search input with current value', () => {
+    const filtersWithSearch = { ...mockFilters, search: 'stress' };
     render(<FilterSortBar filters={filtersWithSearch} {...mockHandlers} />);
-    
+
     const searchInput = screen.getByPlaceholderText(/search/i);
-    expect(searchInput).toHaveValue("stress");
+    expect(searchInput).toHaveValue('stress');
   });
 
-  it("calls onSearchChange when typing", () => {
+  it('calls onSearchChange when typing', () => {
     render(<FilterSortBar filters={mockFilters} {...mockHandlers} />);
-    
+
     const searchInput = screen.getByPlaceholderText(/search/i);
-    fireEvent.change(searchInput, { target: { value: "anxiety" } });
-    
-    expect(mockHandlers.onSearchChange).toHaveBeenCalledWith("anxiety");
+    fireEvent.change(searchInput, { target: { value: 'anxiety' } });
+
+    expect(mockHandlers.onSearchChange).toHaveBeenCalledWith('anxiety');
   });
 
-  it("highlights active categories", () => {
+  it('highlights active categories', () => {
     render(<FilterSortBar filters={mockFilters} {...mockHandlers} />);
-    
-    const mentalHealthButton = screen.getByRole("button", { name: /mental health/i });
-    expect(mentalHealthButton).toHaveClass("bg-primary");
+
+    const mentalHealthButton = screen.getByRole('button', { name: /mental health/i });
+    expect(mentalHealthButton).toHaveClass('bg-primary');
   });
 
-  it("calls onToggleCategory when clicking a category", () => {
+  it('calls onToggleCategory when clicking a category', () => {
     render(<FilterSortBar filters={mockFilters} {...mockHandlers} />);
-    
-    const nutritionButton = screen.getByRole("button", { name: /nutrition/i });
+
+    const nutritionButton = screen.getByRole('button', { name: /nutrition/i });
     fireEvent.click(nutritionButton);
-    
-    expect(mockHandlers.onToggleCategory).toHaveBeenCalledWith("Nutrition");
+
+    expect(mockHandlers.onToggleCategory).toHaveBeenCalledWith('Nutrition');
   });
 
-  it("calls onSortChange when changing sort", () => {
+  it('calls onSortChange when changing sort', () => {
     render(<FilterSortBar filters={mockFilters} {...mockHandlers} />);
-    
-    const sortSelect = screen.getByRole("combobox");
-    fireEvent.change(sortSelect, { target: { value: "date-desc" } });
-    
-    expect(mockHandlers.onSortChange).toHaveBeenCalledWith("date-desc");
+
+    const sortSelect = screen.getByRole('combobox');
+    fireEvent.change(sortSelect, { target: { value: 'date-desc' } });
+
+    expect(mockHandlers.onSortChange).toHaveBeenCalledWith('date-desc');
   });
-  
-  it("calls onClearFilters when clicking clear", () => {
+
+  it('calls onClearFilters when clicking clear', () => {
     render(<FilterSortBar filters={mockFilters} {...mockHandlers} />);
-    
+
     const clearButton = screen.getByText(/clear all filters/i);
     fireEvent.click(clearButton);
-    
+
     expect(mockHandlers.onClearFilters).toHaveBeenCalled();
   });
 });

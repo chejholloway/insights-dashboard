@@ -2,26 +2,46 @@ import fs from 'fs';
 import path from 'path';
 
 const categories = [
-  "Mental Health",
-  "Physical Wellness",
-  "Productivity",
-  "Relationships",
-  "Nutrition"
+  'Mental Health',
+  'Physical Wellness',
+  'Productivity',
+  'Relationships',
+  'Nutrition',
 ];
 
 const sources = [
-  "Cleveland Clinic",
-  "Mayo Clinic",
-  "Harvard Health",
-  "Psychology Today",
-  "WebMD",
-  "National Institutes of Health",
-  "Stanford Medicine",
-  "Johns Hopkins Medicine"
+  'Cleveland Clinic',
+  'Mayo Clinic',
+  'Harvard Health',
+  'Psychology Today',
+  'WebMD',
+  'National Institutes of Health',
+  'Stanford Medicine',
+  'Johns Hopkins Medicine',
 ];
 
-const adjectives = ["Understanding", "Improving", "Mastering", "The Science of", "A Guide to", "Daily", "Essential", "Advanced"];
-const nouns = ["Sleep", "Stress", "Focus", "Hydration", "Longevity", "Empathy", "Vulnerability", "Resilience", "Morning Routine", "Mindfulness"];
+const adjectives = [
+  'Understanding',
+  'Improving',
+  'Mastering',
+  'The Science of',
+  'A Guide to',
+  'Daily',
+  'Essential',
+  'Advanced',
+];
+const nouns = [
+  'Sleep',
+  'Stress',
+  'Focus',
+  'Hydration',
+  'Longevity',
+  'Empathy',
+  'Vulnerability',
+  'Resilience',
+  'Morning Routine',
+  'Mindfulness',
+];
 
 function generateInsights(count) {
   const insights = [];
@@ -33,10 +53,12 @@ function generateInsights(count) {
     const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
     const noun = nouns[Math.floor(Math.random() * nouns.length)];
     const title = `${adj} ${noun} for ${category}`;
-    
+
     // Random date within the last year
-    const createdAt = new Date(now.getTime() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString();
-    
+    const createdAt = new Date(
+      now.getTime() - Math.random() * 365 * 24 * 60 * 60 * 1000,
+    ).toISOString();
+
     insights.push({
       id: `insight-${i}`,
       title,
@@ -46,7 +68,7 @@ function generateInsights(count) {
       category,
       score: Math.floor(Math.random() * 41) + 60, // 60-100 score
       source,
-      createdAt
+      createdAt,
     });
   }
 
@@ -54,5 +76,8 @@ function generateInsights(count) {
 }
 
 const data = generateInsights(100);
-fs.writeFileSync(path.join(process.cwd(), 'src', 'sample_insights.json'), JSON.stringify(data, null, 2));
+fs.writeFileSync(
+  path.join(process.cwd(), 'src', 'sample_insights.json'),
+  JSON.stringify(data, null, 2),
+);
 console.log('Generated 100 insights in src/sample_insights.json');

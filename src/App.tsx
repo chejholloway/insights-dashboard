@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { useInsights } from "./hooks/useInsights";
-import { InsightCard } from "./components/InsightCard";
-import { FilterSortBar } from "./components/FilterSortBar";
-import { InsightModal } from "./components/InsightModal";
-import type { Insight } from "./types/insight";
-import { Loader2, SearchX, AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2, SearchX } from 'lucide-react';
+import { useState } from 'react';
+import { FilterSortBar } from './components/FilterSortBar';
+import { InsightCard } from './components/InsightCard';
+import { InsightModal } from './components/InsightModal';
+import { PaginationControls } from './components/PaginationControls';
+import { useInsights } from './hooks/useInsights';
+import type { Insight } from './types/insight';
 
 /**
  * Main application entry point for the Insights Dashboard.
@@ -12,9 +13,11 @@ import { Loader2, SearchX, AlertCircle } from "lucide-react";
 export default function App() {
   const {
     insights,
+    totalCount,
     loading,
     error,
     filters,
+    pagination,
     toggleCategory,
     setSearch,
     setSortBy,
@@ -33,10 +36,12 @@ export default function App() {
               <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
                 <div className="h-4 w-4 bg-primary-foreground transform rotate-45" />
               </div>
-              <h1 className="text-2xl font-black tracking-tighter">INSIGHTS<span className="text-primary">.</span></h1>
+              <h1 className="text-2xl font-black tracking-tighter">
+                INSIGHTS<span className="text-primary">.</span>
+              </h1>
             </div>
             <div className="hidden sm:block text-sm font-medium text-muted-foreground">
-              {loading ? "" : `${insights.length} Insights Available`}
+              {loading ? '' : `${totalCount} Insights Available`}
             </div>
           </div>
         </div>
@@ -48,7 +53,8 @@ export default function App() {
             Evidence-based <span className="text-primary italic">insights</span> for your life.
           </h2>
           <p className="text-xl text-muted-foreground">
-            Curated research and expert advice across mental health, productivity, and physical wellness.
+            Curated research and expert advice across mental health, productivity, and physical
+            wellness.
           </p>
         </div>
 
@@ -64,7 +70,9 @@ export default function App() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-32 space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <p className="text-lg font-medium text-muted-foreground">Analyzing the latest data...</p>
+            <p className="text-lg font-medium text-muted-foreground">
+              Analyzing the latest data...
+            </p>
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-32 space-y-4 text-center">
@@ -82,10 +90,12 @@ export default function App() {
             <div>
               <h3 className="text-2xl font-bold">No insights found</h3>
               <p className="max-w-md text-muted-foreground mt-2">
-                We couldn't find any results matching your current filters. Try adjusting your search or category selection.
+                We couldn't find any results matching your current filters. Try adjusting your
+                search or category selection.
               </p>
             </div>
             <button
+              type="button"
               onClick={clearFilters}
               className="rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground transition-transform hover:scale-105"
             >
@@ -93,16 +103,25 @@ export default function App() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {insights.map((insight, index) => (
-              <InsightCard
-                key={insight.id}
-                insight={insight}
-                index={index}
-                onClick={setSelectedInsight}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {insights.map((insight, index) => (
+                <InsightCard
+                  key={insight.id}
+                  insight={insight}
+                  index={index}
+                  onClick={setSelectedInsight}
+                />
+              ))}
+            </div>
+            <PaginationControls
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+              hasNextPage={pagination.hasNextPage}
+              hasPrevPage={pagination.hasPrevPage}
+            />
+          </>
         )}
       </main>
 

@@ -1,7 +1,7 @@
-import { memo } from "react";
-import { motion } from "framer-motion";
-import type { Insight } from "../types/insight";
-import { cn, formatDate } from "../lib/utils";
+import { motion } from 'framer-motion';
+import { memo } from 'react';
+import { cn, formatDate } from '../lib/utils';
+import type { Insight } from '../types/insight';
 
 /**
  * Props for the {@link InsightCard} component.
@@ -19,7 +19,7 @@ interface InsightCardProps {
  * Renders a summary card for an insight.
  * Highlights the category, title, score, and source.
  * Uses Framer Motion for entrance animations.
- * 
+ *
  * @param {InsightCardProps} props - Component props
  * @returns {JSX.Element} The rendered card component
  */
@@ -29,10 +29,10 @@ export const InsightCard = memo(({ insight, onClick, index = 0 }: InsightCardPro
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ 
-        duration: 0.4, 
+      transition={{
+        duration: 0.4,
         delay: index * 0.05,
-        ease: [0.23, 1, 0.32, 1] 
+        ease: [0.23, 1, 0.32, 1],
       }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.98 }}
@@ -69,15 +69,21 @@ export const InsightCard = memo(({ insight, onClick, index = 0 }: InsightCardPro
           </p>
           <div className="mt-auto flex items-center justify-between pt-4 border-t border-border/50">
             <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Source</span>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Source
+              </span>
               <span className="text-xs font-bold text-foreground">{insight.source}</span>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Score</span>
-              <span className={cn(
-                "text-xs font-black",
-                insight.score >= 80 ? "text-emerald-600" : "text-amber-600"
-              )}>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Score
+              </span>
+              <span
+                className={cn(
+                  'text-xs font-black',
+                  insight.score >= 80 ? 'text-emerald-600' : 'text-amber-600',
+                )}
+              >
                 {insight.score}/100
               </span>
             </div>

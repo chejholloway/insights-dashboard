@@ -2,13 +2,13 @@
  * @module hooks/useInsights
  * @description State management hook for fetching and filtering wellbeing insights.
  */
-import { useState, useMemo, useEffect } from "react";
-import type { Insight, Category, SortOption, FilterState } from "../types/insight";
-import insightsData from "../sample_insights.json";
+import { useEffect, useMemo, useState } from 'react';
+import insightsData from '../sample_insights.json';
+import type { Category, FilterState, Insight, SortOption } from '../types/insight';
 
 /**
  * Custom hook to manage insight data fetching (simulated), filtering, and sorting.
- * 
+ *
  * @returns {Object} {
  *   insights: Filtered and sorted insights array,
  *   loading: Boolean indicating if data is being "fetched",
@@ -19,7 +19,7 @@ import insightsData from "../sample_insights.json";
  *   setSortBy: Function to change the sort option,
  *   clearFilters: Function to reset all filters to default
  * }
- * 
+ *
  * @example
  * const { insights, loading, toggleCategory } = useInsights();
  */
@@ -29,9 +29,11 @@ export function useInsights() {
   const [error, setError] = useState<string | null>(null);
   const [filters, setFilters] = useState<FilterState>({
     categories: [],
-    search: "",
-    sortBy: "date-desc",
+    search: '',
+    sortBy: 'date-desc',
   });
+  const [page, setPage] = useState(1);
+  const pageSize = 9;
 
   // Simulate data loading
   useEffect(() => {
@@ -42,7 +44,7 @@ export function useInsights() {
         setData(insightsData as Insight[]);
         setLoading(false);
       } catch {
-        setError("Failed to load insights. Please try again later.");
+        setError('Failed to load insights. Please try again later.');
         setLoading(false);
       }
     }, 800); // Slight delay to show loading state
@@ -55,9 +57,7 @@ export function useInsights() {
 
     // Filter by categories (multi-select)
     if (filters.categories.length > 0) {
-      result = result.filter((insight) =>
-        filters.categories.includes(insight.category)
-      );
+      result = result.filter((insight) => filters.categories.includes(insight.category));
     }
 
     // Filter by search query
@@ -66,20 +66,20 @@ export function useInsights() {
       result = result.filter(
         (insight) =>
           insight.title.toLowerCase().includes(query) ||
-          insight.tagline.toLowerCase().includes(query)
+          insight.tagline.toLowerCase().includes(query),
       );
     }
 
     // Sort result
     result.sort((a, b) => {
       switch (filters.sortBy) {
-        case "score-desc":
+        case 'score-desc':
           return b.score - a.score;
-        case "score-asc":
+        case 'score-asc':
           return a.score - b.score;
-        case "date-desc":
+        case 'date-desc':
           return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        case "date-asc":
+        case 'date-asc':
           return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         default:
           return 0;
@@ -99,29 +99,47 @@ export function useInsights() {
           : [...prev.categories, category],
       };
     });
+    setPage(1);
   };
 
   const setSearch = (search: string) => {
     setFilters((prev) => ({ ...prev, search }));
+    setPage(1);
   };
 
   const setSortBy = (sortBy: SortOption) => {
     setFilters((prev) => ({ ...prev, sortBy }));
+    setPage(1);
   };
 
   const clearFilters = () => {
     setFilters({
       categories: [],
-      search: "",
-      sortBy: "date-desc",
+      search: '',
+      sortBy: 'date-desc',
     });
+    setPage(1);
   };
 
+  const totalPages = Math.ceil(filteredInsights.length / pageSize);
+  const paginatedInsights = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return filteredInsights.slice(start, start + pageSize);
+  }, [filteredInsights, page]);
+
   return {
-    insights: filteredInsights,
+    insights: paginatedInsights,
+    totalCount: filteredInsights.length,
     loading,
     error,
     filters,
+    pagination: {
+      page,
+      totalPages,
+      setPage,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
     toggleCategory,
     setSearch,
     setSortBy,

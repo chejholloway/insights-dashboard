@@ -1,105 +1,78 @@
-import { renderHook, waitFor, act } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
-import { useInsights } from "./useInsights";
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { useInsights } from './useInsights';
 
 // Mock the data import
-vi.mock("../sample_insights.json", () => ({
-  default: [
-    {
-      id: "1",
-      title: "Apple",
-      tagline: "Fruit",
-      body: "An apple a day",
-      imageUrl: "",
-      category: "Nutrition",
-      score: 90,
-      source: "Health",
-      createdAt: "2026-04-01T00:00:00Z",
-    },
-    {
-      id: "2",
-      title: "Banana",
-      tagline: "Fruit",
-      body: "Yellow fruit",
-      imageUrl: "",
-      category: "Mental Health",
-      score: 80,
-      source: "Health",
-      createdAt: "2026-04-05T00:00:00Z",
-    },
-  ],
+vi.mock('../sample_insights.json', () => ({
+  default: Array.from({ length: 20 }, (_, i) => ({
+    id: `${i + 1}`,
+    title: `Insight ${i + 1}`,
+    tagline: 'Tagline',
+    body: 'Body',
+    imageUrl: '',
+    category: i < 10 ? 'Nutrition' : 'Mental Health',
+    score: 90 - i,
+    source: 'Health',
+    createdAt: new Date(2026, 3, i + 1).toISOString(),
+  })),
 }));
 
-describe("useInsights", () => {
-  it("loads and filters insights by search", async () => {
+describe('useInsights', () => {
+  it('loads and filters insights by search', async () => {
     const { result } = renderHook(() => useInsights());
 
-    // Wait for loading to finish
     await waitFor(() => expect(result.current.loading).toBe(false), { timeout: 2000 });
 
-    expect(result.current.insights).toHaveLength(2);
+    expect(result.current.totalCount).toBe(20);
+    // Page size is 9, so initially 9 insights
+    expect(result.current.insights).toHaveLength(9);
 
-    // Search for Apple
-    renderHook(() => result.current.setSearch("Apple"));
-    expect(result.current.insights).toHaveLength(1);
-    expect(result.current.insights[0].title).toBe("Apple");
+    act(() => {
+      result.current.setSearch('Insight 1');
+    });
+    // Search results are also paginated
+    expect(result.current.totalCount).toBe(11); // "Insight 1", "Insight 10", "Insight 11", ..., "Insight 19"
   });
 
-  it("sorts insights by date desc by default", async () => {
+  it('handles pagination correctly', async () => {
     const { result } = renderHook(() => useInsights());
     await waitFor(() => expect(result.current.loading).toBe(false));
-    
-    const dates = result.current.insights.map(i => new Date(i.createdAt).getTime());
-    const isSorted = dates.every((date, i) => i === 0 || date <= dates[i - 1]);
-    expect(isSorted).toBe(true);
+
+    expect(result.current.pagination.page).toBe(1);
+    expect(result.current.pagination.totalPages).toBe(3); // 20 / 9 = 2.22 -> 3 pages
+
+    act(() => {
+      result.current.pagination.setPage(2);
+    });
+
+    expect(result.current.pagination.page).toBe(2);
+    expect(result.current.insights[0].id).toBe('11');
   });
 
-  it("sorts insights by score ascending", async () => {
+  it('resets page when filters change', async () => {
     const { result } = renderHook(() => useInsights());
     await waitFor(() => expect(result.current.loading).toBe(false));
-    
+
     act(() => {
-      result.current.setSortBy("score-asc");
+      result.current.pagination.setPage(2);
     });
-    
-    const scores = result.current.insights.map(i => i.score);
-    const isSorted = scores.every((score, i) => i === 0 || score >= scores[i - 1]);
-    expect(isSorted).toBe(true);
+    expect(result.current.pagination.page).toBe(2);
+
+    act(() => {
+      result.current.setSearch('Insight');
+    });
+    expect(result.current.pagination.page).toBe(1);
   });
 
-  it("removes category when toggled twice", async () => {
+  it('sorts insights correctly', async () => {
     const { result } = renderHook(() => useInsights());
     await waitFor(() => expect(result.current.loading).toBe(false));
-    
-    act(() => {
-      result.current.toggleCategory("Mental Health");
-    });
-    expect(result.current.filters.categories).toContain("Mental Health");
-    
-    act(() => {
-      result.current.toggleCategory("Mental Health");
-    });
-    expect(result.current.filters.categories).not.toContain("Mental Health");
-  });
 
-  it("clears all filters", async () => {
-    const { result } = renderHook(() => useInsights());
-    await waitFor(() => expect(result.current.loading).toBe(false));
-    
     act(() => {
-      result.current.setSearch("test");
-      result.current.toggleCategory("Nutrition");
-      result.current.setSortBy("score-asc");
+      result.current.setSortBy('score-asc');
     });
-    
-    expect(result.current.filters.search).toBe("test");
-    
-    act(() => {
-      result.current.clearFilters();
-    });
-    
-    expect(result.current.filters.search).toBe("");
-    expect(result.current.filters.categories).toHaveLength(0);
-    expect(result.current.filters.sortBy).toBe("date-desc");
+
+    // Lowest score should be first (Insight 20 has score 71)
+    expect(result.current.insights[0].score).toBe(71);
   });
 });

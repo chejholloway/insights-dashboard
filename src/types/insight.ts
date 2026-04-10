@@ -7,11 +7,11 @@
  * Valid thematic categories for wellbeing insights.
  */
 export type Category =
-  | "Mental Health"
-  | "Physical Wellness"
-  | "Productivity"
-  | "Relationships"
-  | "Nutrition";
+  | 'Mental Health'
+  | 'Physical Wellness'
+  | 'Productivity'
+  | 'Relationships'
+  | 'Nutrition';
 
 /**
  * Represents a curated piece of wellbeing content.
@@ -41,7 +41,7 @@ export interface Insight {
 /**
  * Valid sort directions and keys for the dashboard grid.
  */
-export type SortOption = "score-desc" | "score-asc" | "date-desc" | "date-asc";
+export type SortOption = 'score-desc' | 'score-asc' | 'date-desc' | 'date-asc';
 
 /**
  * Internal state for managing active dashboard filters.
