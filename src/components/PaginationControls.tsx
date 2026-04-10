@@ -63,8 +63,8 @@ export const PaginationControls = memo(
                 className={cn(
                   'h-10 w-10 rounded-full text-sm font-bold transition-all',
                   isCurrent
-                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-110'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95',
+                    ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 scale-110 hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground hover:scale-110 hover:shadow-sm active:scale-95',
                 )}
                 aria-current={isCurrent ? 'page' : undefined}
                 aria-label={`Page ${p}`}
