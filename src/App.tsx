@@ -94,10 +94,11 @@ export default function App() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {insights.map((insight) => (
+            {insights.map((insight, index) => (
               <InsightCard
                 key={insight.id}
                 insight={insight}
+                index={index}
                 onClick={setSelectedInsight}
               />
             ))}

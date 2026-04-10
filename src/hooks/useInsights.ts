@@ -1,9 +1,27 @@
+/**
+ * @module hooks/useInsights
+ * @description State management hook for fetching and filtering wellbeing insights.
+ */
 import { useState, useMemo, useEffect } from "react";
 import type { Insight, Category, SortOption, FilterState } from "../types/insight";
 import insightsData from "../sample_insights.json";
 
 /**
  * Custom hook to manage insight data fetching (simulated), filtering, and sorting.
+ * 
+ * @returns {Object} {
+ *   insights: Filtered and sorted insights array,
+ *   loading: Boolean indicating if data is being "fetched",
+ *   error: Error message string or null,
+ *   filters: Current filter state,
+ *   toggleCategory: Function to toggle a category filter,
+ *   setSearch: Function to set the search query,
+ *   setSortBy: Function to change the sort option,
+ *   clearFilters: Function to reset all filters to default
+ * }
+ * 
+ * @example
+ * const { insights, loading, toggleCategory } = useInsights();
  */
 export function useInsights() {
   const [data, setData] = useState<Insight[]>([]);

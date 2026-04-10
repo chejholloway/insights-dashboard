@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor, act } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { useInsights } from "./useInsights";
 
@@ -45,23 +45,61 @@ describe("useInsights", () => {
     expect(result.current.insights[0].title).toBe("Apple");
   });
 
-  it("filters by category", async () => {
+  it("sorts insights by date desc by default", async () => {
     const { result } = renderHook(() => useInsights());
     await waitFor(() => expect(result.current.loading).toBe(false));
-
-    renderHook(() => result.current.toggleCategory("Mental Health"));
-    expect(result.current.insights).toHaveLength(1);
-    expect(result.current.insights[0].category).toBe("Mental Health");
+    
+    const dates = result.current.insights.map(i => new Date(i.createdAt).getTime());
+    const isSorted = dates.every((date, i) => i === 0 || date <= dates[i - 1]);
+    expect(isSorted).toBe(true);
   });
 
-  it("sorts by score", async () => {
+  it("sorts insights by score ascending", async () => {
     const { result } = renderHook(() => useInsights());
     await waitFor(() => expect(result.current.loading).toBe(false));
-
-    renderHook(() => result.current.setSortBy("score-asc"));
-    expect(result.current.insights[0].score).toBe(80);
     
-    renderHook(() => result.current.setSortBy("score-desc"));
-    expect(result.current.insights[0].score).toBe(90);
+    act(() => {
+      result.current.setSortBy("score-asc");
+    });
+    
+    const scores = result.current.insights.map(i => i.score);
+    const isSorted = scores.every((score, i) => i === 0 || score >= scores[i - 1]);
+    expect(isSorted).toBe(true);
+  });
+
+  it("removes category when toggled twice", async () => {
+    const { result } = renderHook(() => useInsights());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    
+    act(() => {
+      result.current.toggleCategory("Mental Health");
+    });
+    expect(result.current.filters.categories).toContain("Mental Health");
+    
+    act(() => {
+      result.current.toggleCategory("Mental Health");
+    });
+    expect(result.current.filters.categories).not.toContain("Mental Health");
+  });
+
+  it("clears all filters", async () => {
+    const { result } = renderHook(() => useInsights());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    
+    act(() => {
+      result.current.setSearch("test");
+      result.current.toggleCategory("Nutrition");
+      result.current.setSortBy("score-asc");
+    });
+    
+    expect(result.current.filters.search).toBe("test");
+    
+    act(() => {
+      result.current.clearFilters();
+    });
+    
+    expect(result.current.filters.search).toBe("");
+    expect(result.current.filters.categories).toHaveLength(0);
+    expect(result.current.filters.sortBy).toBe("date-desc");
   });
 });

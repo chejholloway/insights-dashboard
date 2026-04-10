@@ -1,12 +1,21 @@
+import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Category, SortOption, FilterState } from "../types/insight";
 import { cn } from "../lib/utils";
 
+/**
+ * Props for the {@link FilterSortBar} component.
+ */
 interface FilterSortBarProps {
+  /** Current filter and sort state */
   filters: FilterState;
+  /** Callback to toggle a specific category in the filter list */
   onToggleCategory: (category: Category) => void;
+  /** Callback to update the search query */
   onSearchChange: (search: string) => void;
+  /** Callback to change the sorting criteria */
   onSortChange: (sort: SortOption) => void;
+  /** Callback to reset all filters to their initial state */
   onClearFilters: () => void;
 }
 
@@ -19,7 +28,11 @@ const CATEGORIES: Category[] = [
 ];
 
 /**
- * Control bar for searching, filtering by categories, and sorting.
+ * Control bar for searching, filtering by categories, and sorting insights.
+ * Features a multi-select chip interface for categories.
+ * 
+ * @param {FilterSortBarProps} props - Component props
+ * @returns {JSX.Element} The rendered control bar
  */
 export function FilterSortBar({
   filters,
@@ -93,24 +106,45 @@ export function FilterSortBar({
             </button>
           )}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((category) => {
-            const isSelected = filters.categories.includes(category);
-            return (
+        <div className="relative">
+          <div className="flex flex-wrap gap-2 pb-2 sm:pb-0 overflow-x-auto scrollbar-hide">
+            {CATEGORIES.map((category) => {
+              const isSelected = filters.categories.includes(category);
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => onToggleCategory(category)}
+                  className={cn(
+                    "inline-flex items-center rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 whitespace-nowrap",
+                    isSelected
+                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-105"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground active:scale-95"
+                  )}
+                >
+                  {category}
+                  {isSelected && (
+                    <motion.span
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      className="ml-1.5"
+                    >
+                      <X size={14} />
+                    </motion.span>
+                  )}
+                </button>
+              );
+            })}
+            {filters.categories.length > 0 && (
               <button
-                key={category}
-                onClick={() => onToggleCategory(category)}
-                className={cn(
-                  "inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-all duration-200",
-                  isSelected
-                    ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                    : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:bg-primary/5"
-                )}
+                onClick={onClearFilters}
+                className="px-3 py-1.5 text-sm font-bold text-primary hover:underline underline-offset-4 decoration-2 focus:outline-none flex items-center gap-1 active:scale-95 transition-transform"
               >
-                {category}
+                Clear
               </button>
-            );
-          })}
+            )}
+          </div>
+          <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-background to-transparent pointer-events-none sm:hidden" />
         </div>
       </div>
     </div>

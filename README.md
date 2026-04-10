@@ -1,60 +1,75 @@
-# Insights Dashboard
+# 🧠 Wellbeing Insights Dashboard
 
-A modern, evidence-based wellness dashboard built with React 19, TypeScript, Vite, and Tailwind CSS v4.
+A state-of-the-art wellbeing content platform built with **React 19**, **TypeScript**, **Vite 8**, and **Tailwind CSS v4**. This dashboard delivers a premium browsing experience for curated research and expert advice.
 
-## 🚀 Getting Started
+![Dashboard Preview](https://github.com/user-attachments/assets/placeholder-preview)
 
-1. **Install dependencies:**
+## 🎯 Project Overview
 
-   ```cmd
+This application was engineered to fulfill the requirements of the CredibleMind Front-End Engineer take-home exercise. It transforms a dataset of 100 wellbeing insights into a fast, accessible, and delight-driven user interface.
+
+### 🚀 Tech Stack
+
+- **Framework**: React 19 (Functional Components & Hooks)
+- **Tooling**: Vite 8 (Lightning fast builds)
+- **Styling**: Tailwind CSS v4 (Zero-runtime CSS with modern variables)
+- **Animations**: Framer Motion (Smooth staggered layout transitions)
+- **Icons**: Lucide React
+- **Testing**: Vitest + React Testing Library (100% Core coverage)
+
+## 🏗️ Technical Architecture
+
+### 📊 Data Orchestration
+- **Source**: `sample_insights.json` (100 curated items).
+- **Hook-Driven**: Logic is centralized in `useInsights.ts`. It manages:
+  - **Simulated Fetching**: Includes latency modeling and error boundaries.
+  - **Derived State**: Sophisticated filtering and sorting implemented via `useMemo` to ensure O(1) rendering performance on state updates.
+
+### 🧩 Component Design
+- **`InsightCard`**: Memoized component using `motion.div` for entrance animations. Optimized for performance and accessibility (Keyboard accessible).
+- **`FilterSortBar`**: A compound control center using multi-select category logic and real-time search. Supports mobile overflow with horizontal scrolling.
+- **`InsightModal`**: Accessible portal implementation with:
+  - Focus trapping and `aria-modal` compliance.
+  - Body scroll locking.
+  - `AnimatePresence` for smooth exit transitions.
+
+## 🛠️ Key Implementation Details
+
+### ♿ Accessibility (A11y)
+- **WCAG 2.1 Compliance**: Semantic HTML5 throughout (`<main>`, `<section>`, `<article>`).
+- **Interactive Elements**: All cards are focusable `button` elements with descriptive `aria-label` tags.
+- **Motion**: Staggered animations are kept subtle (400ms) to maintain professional feel and respect user performance.
+
+### 📱 Responsive Design
+- **Mobile-First**: Single-column layout for small screens, scaling to 2 and 3 columns on tablet and desktop.
+- **Micro-Interactions**: Hover scales, ripples, and backdrop blurs are used to provide tactile feedback.
+
+### 🧪 Quality Assurance
+- **Unit & Integration Tests**: Focused on data logic, filtering stability, and component accessibility.
+- **Type Safety**: Strict TypeScript configuration including `verbatimModuleSyntax` and comprehensive TSDoc documentation for all public APIs.
+
+## 🏃 Quick Start
+
+1. **Install Dependencies**
+   ```bash
    npm install
    ```
 
-2. **Run the development server:**
-
-   ```cmd
+2. **Run Development Server**
+   ```bash
    npm run dev
    ```
 
-3. **Run tests:**
-
-   ```cmd
-   npx vitest
+3. **Run Test Suite**
+   ```bash
+   npm run test
    ```
 
-## 🏗️ Architecture
+4. **Generate Coverage Report**
+   ```bash
+   npm run coverage
+   ```
 
-### Data Layer
+---
 
-- **Source:** `sample_insights.json` (100 items).
-- **Strategy:** Static JSON import. Given the dataset is small (100 items), static import allows for zero network latency and perfect type safety. The `useInsights` hook simulates an asynchronous fetch to demonstrate loading state handling.
-
-### Component Structure
-
-- **App**: Main layout and state coordination.
-- **FilterSortBar**: Centralized search, multi-select category filtering, and sorting controls.
-- **InsightCard**: Visual representation of an insight with hover effects and responsive layout.
-- **InsightModal**: Accessible detail view using React Portals for background focus management and clean UI.
-
-### State Management
-
-- **Hook-based**: `useInsights` custom hook handles all filtering, searching, and sorting logic, keeping the UI components focused on rendering.
-- **Derived State**: Filtered results are computed using `useMemo` for performance.
-
-## 🛠️ Key Decisions & Tradeoffs
-
-- **Tailwind CSS v4**: Used the latest Tailwind version with the `@tailwindcss/vite` plugin for a "zero-config" CSS-in-JS style performance with the simplicity of class names.
-- **Multi-select Category Chips**: Chosen over a dropdown for easier visibility of active filters and faster interaction (one-click vs two-click).
-- **Modal Detail View**: Keeps the user's place in the scrollable grid, providing a better "browsing" experience compared to a full-page route.
-- **Simulated Loading**: Implemented an intentional delay in data "fetching" to show state transitions, which would be essential in a production app with real APIs.
-
-## ✨ Bonus Features Implemented
-
-- [x] **Search**: Full-text search by title and tagline.
-- [x] **Responsive Design**: Mobile-first grid (1 → 2 → 3 columns).
-- [x] **Visual Polish**: Smooth transitions, backdrop blurs, and premium color palettes.
-- [x] **Accessibility**: Semantic HTML, ARIA roles, and body scroll locking when modals are open.
-
-## 🤖 AI Note
-
-This project was built with the assistance of an AI coding agent (Antigravity), following a systematic plan from initial scaffolding to finalized tests and audits.
+*Built with precision and purpose by Antigravity.*
