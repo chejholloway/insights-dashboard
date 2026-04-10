@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { axe } from 'vitest-axe';
 import type { Insight } from '../types/insight';
 import { InsightCard } from './InsightCard';
 
@@ -32,5 +33,11 @@ describe('InsightCard', () => {
 
     fireEvent.click(screen.getByTestId('insight-card'));
     expect(handleClick).toHaveBeenCalledWith(mockInsight);
+  });
+
+  it('passes accessibility audit', async () => {
+    const { container } = render(<InsightCard insight={mockInsight} onClick={() => {}} />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 });

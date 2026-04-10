@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useInsights } from './useInsights';
 
 // Mock the data import
@@ -18,6 +18,10 @@ vi.mock('../sample_insights.json', () => ({
 }));
 
 describe('useInsights', () => {
+  beforeEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   it('loads and filters insights by search', async () => {
     const { result } = renderHook(() => useInsights());
 
