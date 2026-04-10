@@ -19,6 +19,8 @@ interface FilterSortBarProps {
   onClearFilters: () => void;
   /** Callback to change the layout mode */
   onViewModeChange: (viewMode: FilterState['viewMode']) => void;
+  /** Callback to change the loading mode (paginated/infinite) */
+  onLoadingModeChange: (loadingMode: FilterState['loadingMode']) => void;
 }
 
 const CATEGORIES: Category[] = [
@@ -31,7 +33,7 @@ const CATEGORIES: Category[] = [
 
 /**
  * Control bar for searching, filtering by categories, and sorting insights.
- * Features a multi-select chip interface for categories.
+ * Features a multi-select chip interface for categories and toggles for view/loading modes.
  *
  * @param {FilterSortBarProps} props - Component props
  * @returns {JSX.Element} The rendered control bar
@@ -43,14 +45,15 @@ export function FilterSortBar({
   onSortChange,
   onClearFilters,
   onViewModeChange,
+  onLoadingModeChange,
 }: FilterSortBarProps) {
   const activeFiltersCount = filters.categories.length + (filters.search ? 1 : 0);
 
   return (
     <div className="mb-10 space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
         {/* Search */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-xl">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
@@ -70,18 +73,46 @@ export function FilterSortBar({
           )}
         </div>
 
-        {/* Sort & View Toggle */}
-        <div className="flex items-center gap-4">
+        {/* Controls Group */}
+        <div className="flex flex-wrap items-center gap-4">
+          {/* Loading Mode Toggle */}
           <div className="flex items-center gap-2">
-            <label
-              htmlFor="sort-by"
-              className="text-sm font-medium text-muted-foreground whitespace-nowrap"
-            >
-              Sort by:
-            </label>
+            <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+              Mode:
+            </span>
+            <div className="flex items-center rounded-full border border-border bg-card p-1">
+              <button
+                type="button"
+                onClick={() => onLoadingModeChange('paginated')}
+                className={cn(
+                  'px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full transition-all',
+                  filters.loadingMode === 'paginated'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                Page
+              </button>
+              <button
+                type="button"
+                onClick={() => onLoadingModeChange('infinite')}
+                className={cn(
+                  'px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-full transition-all',
+                  filters.loadingMode === 'infinite'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                Scroll
+              </button>
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div className="flex items-center gap-2">
             <select
               id="sort-by"
-              className="h-11 rounded-full border border-border bg-card px-4 py-2 text-sm transition-focus focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="h-11 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium transition-focus focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 appearance-none cursor-pointer"
               value={filters.sortBy}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
             >
@@ -92,6 +123,7 @@ export function FilterSortBar({
             </select>
           </div>
 
+          {/* View Mode Toggle */}
           <div className="flex items-center rounded-full border border-border bg-card p-1">
             <button
               type="button"

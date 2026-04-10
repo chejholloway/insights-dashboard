@@ -44,6 +44,11 @@ export interface Insight {
 export type SortOption = 'score-desc' | 'score-asc' | 'date-desc' | 'date-asc';
 
 /**
+ * Available data loading strategies for the dashboard.
+ */
+export type LoadingMode = 'paginated' | 'infinite';
+
+/**
  * Available layout modes for the dashboard view.
  */
 export type ViewMode = 'grid' | 'list';
@@ -60,4 +65,6 @@ export interface FilterState {
   sortBy: SortOption;
   /** Current layout orientation */
   viewMode: ViewMode;
+  /** Current data loading strategy */
+  loadingMode: LoadingMode;
 }

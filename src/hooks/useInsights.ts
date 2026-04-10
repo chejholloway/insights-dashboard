@@ -4,10 +4,18 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import insightsData from '../sample_insights.json';
-import type { Category, FilterState, Insight, SortOption } from '../types/insight';
+import type {
+  Category,
+  FilterState,
+  Insight,
+  LoadingMode,
+  SortOption,
+  ViewMode,
+} from '../types/insight';
 
 /**
  * Custom hook to manage insight data fetching (simulated), filtering, and sorting.
+ * Supports URL state persistence and multiple loading modes.
  *
  * @returns {Object} {
  *   insights: Filtered and sorted insights array,
@@ -18,38 +26,79 @@ import type { Category, FilterState, Insight, SortOption } from '../types/insigh
  *   setSearch: Function to set the search query,
  *   setSortBy: Function to change the sort option,
  *   setViewMode: Function to change the layout mode,
+ *   setLoadingMode: Function to change the loading mode (paginated/infinite),
  *   clearFilters: Function to reset all filters to default
  * }
- *
- * @example
- * const { insights, loading, toggleCategory } = useInsights();
  */
 export function useInsights() {
   const [data, setData] = useState<Insight[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<FilterState>({
-    categories: [],
-    search: '',
-    sortBy: 'date-desc',
-    viewMode: 'grid',
+
+  // Initialize state from URL or defaults
+  const [filters, setFilters] = useState<FilterState>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      categories: (params.get('categories')?.split(',').filter(Boolean) as Category[]) || [],
+      search: params.get('search') || '',
+      sortBy: (params.get('sortBy') as SortOption) || 'date-desc',
+      viewMode: (params.get('viewMode') as ViewMode) || 'grid',
+      loadingMode: (params.get('loadingMode') as LoadingMode) || 'paginated',
+    };
   });
-  const [page, setPage] = useState(1);
+
+  const [page, setPage] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Number.parseInt(params.get('page') || '1', 10);
+  });
+
   const pageSize = 9;
+
+  // Sync state to URL
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (filters.search) params.set('search', filters.search);
+    if (filters.sortBy !== 'date-desc') params.set('sortBy', filters.sortBy);
+    if (filters.viewMode !== 'grid') params.set('viewMode', filters.viewMode);
+    if (filters.loadingMode !== 'paginated') params.set('loadingMode', filters.loadingMode);
+    if (filters.categories.length > 0) params.set('categories', filters.categories.join(','));
+    if (page > 1) params.set('page', page.toString());
+
+    const newUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+    // Use replaceState to avoid polluting history on every change (e.g. typing)
+    // but keep URL sharable
+    window.history.replaceState(null, '', newUrl);
+  }, [filters, page]);
+
+  // Handle back/forward navigation (popstate)
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = new URLSearchParams(window.location.search);
+      setFilters({
+        categories: (params.get('categories')?.split(',').filter(Boolean) as Category[]) || [],
+        search: params.get('search') || '',
+        sortBy: (params.get('sortBy') as SortOption) || 'date-desc',
+        viewMode: (params.get('viewMode') as ViewMode) || 'grid',
+        loadingMode: (params.get('loadingMode') as LoadingMode) || 'paginated',
+      });
+      setPage(Number.parseInt(params.get('page') || '1', 10));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   // Simulate data loading
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        // In a real app, this might be a fetch call
-        // The import itself handles the JSON parsing
         setData(insightsData as Insight[]);
         setLoading(false);
       } catch {
         setError('Failed to load insights. Please try again later.');
         setLoading(false);
       }
-    }, 800); // Slight delay to show loading state
+    }, 800);
 
     return () => clearTimeout(timer);
   }, []);
@@ -57,12 +106,10 @@ export function useInsights() {
   const filteredInsights = useMemo(() => {
     let result = [...data];
 
-    // Filter by categories (multi-select)
     if (filters.categories.length > 0) {
       result = result.filter((insight) => filters.categories.includes(insight.category));
     }
 
-    // Filter by search query
     if (filters.search.trim()) {
       const query = filters.search.toLowerCase();
       result = result.filter(
@@ -72,7 +119,6 @@ export function useInsights() {
       );
     }
 
-    // Sort result
     result.sort((a, b) => {
       switch (filters.sortBy) {
         case 'score-desc':
@@ -114,8 +160,13 @@ export function useInsights() {
     setPage(1);
   };
 
-  const setViewMode = (viewMode: FilterState['viewMode']) => {
+  const setViewMode = (viewMode: ViewMode) => {
     setFilters((prev) => ({ ...prev, viewMode }));
+  };
+
+  const setLoadingMode = (loadingMode: LoadingMode) => {
+    setFilters((prev) => ({ ...prev, loadingMode }));
+    setPage(1);
   };
 
   const clearFilters = () => {
@@ -129,10 +180,26 @@ export function useInsights() {
   };
 
   const totalPages = Math.ceil(filteredInsights.length / pageSize);
+
+  const pagination = useMemo(
+    () => ({
+      page,
+      totalPages,
+      setPage,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    }),
+    [page, totalPages],
+  );
+
   const paginatedInsights = useMemo(() => {
+    if (filters.loadingMode === 'infinite') {
+      // For infinite scroll, we show all items up to the current page
+      return filteredInsights.slice(0, page * pageSize);
+    }
     const start = (page - 1) * pageSize;
     return filteredInsights.slice(start, start + pageSize);
-  }, [filteredInsights, page]);
+  }, [filteredInsights, page, filters.loadingMode]);
 
   return {
     insights: paginatedInsights,
@@ -140,17 +207,12 @@ export function useInsights() {
     loading,
     error,
     filters,
-    pagination: {
-      page,
-      totalPages,
-      setPage,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
-    },
+    pagination,
     toggleCategory,
     setSearch,
     setSortBy,
     setViewMode,
+    setLoadingMode,
     clearFilters,
   };
 }

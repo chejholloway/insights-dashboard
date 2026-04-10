@@ -1,5 +1,5 @@
 import { AlertCircle, Loader2, SearchX } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FilterSortBar } from './components/FilterSortBar';
 import { InsightCard } from './components/InsightCard';
 import { InsightModal } from './components/InsightModal';
@@ -23,10 +23,37 @@ export default function App() {
     setSearch,
     setSortBy,
     setViewMode,
+    setLoadingMode,
     clearFilters,
   } = useInsights();
 
   const [selectedInsight, setSelectedInsight] = useState<Insight | null>(null);
+  const observerTarget = useRef<HTMLDivElement>(null);
+
+  // Infinite Scroll Trigger
+  useEffect(() => {
+    if (filters.loadingMode !== 'infinite' || !pagination.hasNextPage || loading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          pagination.setPage((prev) => prev + 1);
+        }
+      },
+      { threshold: 1.0 },
+    );
+
+    const currentTarget = observerTarget.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [filters.loadingMode, pagination, loading]);
 
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/20">
@@ -67,10 +94,11 @@ export default function App() {
           onSortChange={setSortBy}
           onClearFilters={clearFilters}
           onViewModeChange={setViewMode}
+          onLoadingModeChange={setLoadingMode}
         />
 
         {/* Content States */}
-        {loading ? (
+        {loading && insights.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-lg font-medium text-muted-foreground">
@@ -125,13 +153,25 @@ export default function App() {
                 />
               ))}
             </div>
-            <PaginationControls
-              currentPage={pagination.page}
-              totalPages={pagination.totalPages}
-              onPageChange={pagination.setPage}
-              hasNextPage={pagination.hasNextPage}
-              hasPrevPage={pagination.hasPrevPage}
-            />
+
+            {filters.loadingMode === 'paginated' ? (
+              <PaginationControls
+                currentPage={pagination.page}
+                totalPages={pagination.totalPages}
+                onPageChange={pagination.setPage}
+                hasNextPage={pagination.hasNextPage}
+                hasPrevPage={pagination.hasPrevPage}
+              />
+            ) : (
+              <div ref={observerTarget} className="h-20 flex items-center justify-center mt-12">
+                {pagination.hasNextPage && (
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span className="text-sm font-medium">Loading more insights...</span>
+                  </div>
+                )}
+              </div>
+            )}
           </>
         )}
       </main>

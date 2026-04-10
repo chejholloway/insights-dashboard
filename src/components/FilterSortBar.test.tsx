@@ -8,6 +8,7 @@ const mockFilters: FilterState = {
   search: '',
   sortBy: 'score-desc',
   viewMode: 'grid',
+  loadingMode: 'paginated',
 };
 
 describe('FilterSortBar', () => {
@@ -17,6 +18,7 @@ describe('FilterSortBar', () => {
     onSortChange: vi.fn(),
     onClearFilters: vi.fn(),
     onViewModeChange: vi.fn(),
+    onLoadingModeChange: vi.fn(),
   };
 
   it('renders search input with current value', () => {
