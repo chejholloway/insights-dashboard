@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "coverage": "vitest run --coverage",
-    "docs": "typedoc --out documentation src/main.tsx src/App.tsx src/components/ src/hooks/ src/lib/ src/types/",
+    "docs": "typedoc",
     "docs:serve": "http-server ./documentation",
     "prepare": "husky"
   },
