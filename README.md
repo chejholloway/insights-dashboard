@@ -4,8 +4,6 @@ A state-of-the-art wellbeing content platform built with **React 19**, **TypeScr
 
 ![Dashboard Preview](screenshot.png)
 
-**[🚀 Live Example](http://cmi-dashboard.surge.sh/)**
-
 ## 🎯 Project Overview
 
 This application was engineered to fulfill the requirements of the CredibleMind Front-End Engineer take-home exercise. It transforms a dataset of 100 wellbeing insights into a fast, accessible, and delight-driven user interface.
